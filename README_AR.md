@@ -26,7 +26,15 @@ npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put SESSION_SECRET
 ```
 
-عند كل أمر، أدخل القيمة مباشرة في الطرفية. اجعل كلمة مرور لوحة التحكم 16 حرفاً أو أكثر، وسر الجلسات عشوائياً بطول 32 حرفاً أو أكثر.
+عند كل أمر، أدخل القيمة مباشرة في الطرفية. اجعل كلمة مرور لوحة التحكم 16 حرفاً أو أكثر. لإنشاء سر عشوائي للجلسات في PowerShell، شغّل:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+انسخ الناتج مباشرة إلى الطرفية عندما يطلب Wrangler قيمة `SESSION_SECRET`. لا تحفظه في ملف المشروع ولا ترسله في المحادثات.
 
 5. انشر لوحة التحكم:
 
