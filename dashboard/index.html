@@ -1,37 +1,46 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
-<title>���� Mors Tools</title><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>لوحة تحكم Mors Tools</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
 </head>
 <body><main class="shell">
-<header class="top"><a class="brand" href="/">MORS <span>TOOLS</span></a><span class="badge">���� ����</span></header>
-<section id="login" class="login panel"><div class="eyebrow">����� ���袠�</div><h1>���� �颥��</h1><p>��� ���� 횧ퟢ ������� ��袠� Mors Tools.</p><form id="loginForm"><label>��� �����<input id="password" type="password" autocomplete="current-password" minlength="12" required></label><button class="primary">����</button></form><div id="loginMessage" class="message" aria-live="polite"></div></section>
+<header class="top"><a class="brand" href="/">MORS <span>TOOLS</span></a><span class="badge">لوحة خاصة</span></header>
+<section id="login" class="login panel">
+<div class="eyebrow">لوحة الإدارة</div><h1>تسجيل الدخول</h1>
+<p>هذه الصفحة لإدارة محتوى موقع Mors Tools.</p>
+<form id="loginForm"><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" minlength="16" required></label><button class="primary" type="submit">دخول</button></form>
+<div id="loginMessage" class="message" aria-live="polite"></div></section>
 <section id="dashboard" hidden>
-<header class="pageHead"><div><div class="eyebrow">MORS TOOLS</div><h1>����� ��ꥢ��</h1><p>��� ��ꥢ�� �� ����� �묩� ��� ������.</p></div><button id="logout" class="secondary">����� �馩��</button></header>
+<header class="pageHead"><div><div class="eyebrow">MORS TOOLS</div><h1>إدارة المحتوى</h1><p>أضف مواقع وأدوات وشروحات، ثم احفظ التغييرات على الموقع.</p></div><button id="logout" class="secondary" type="button">تسجيل الخروج</button></header>
 <div id="status" class="message" aria-live="polite"></div>
 <div class="columns">
-<section class="panel"><h2 id="itemHeading">���� ���� �� ����</h2><form id="itemForm" class="form">
+<section class="panel"><h2 id="itemHeading">إضافة موقع أو أداة</h2>
+<form id="itemForm" class="form">
 <input id="itemId" type="hidden">
-<label>�韫�<input id="title" maxlength="80" required></label>
-<label>�����<select id="kind"><option>����</option><option>����</option><option>����</option><option>���</option></select></label>
-<label>�颭���<input id="category" maxlength="40" placeholder="��㟠? ��ퟢ? �뢟��"></label>
-<label>����� �� ���뭡<input id="platform" maxlength="40" placeholder="Windows? Web? Android"></label>
-<label class="wide">���<textarea id="description" maxlength="300" rows="3"></textarea></label>
-<label class="wide">���� ������<input id="websiteUrl" type="url" placeholder="https://..." maxlength="500"></label>
-<label class="wide">���� �����<input id="downloadUrl" type="url" placeholder="https://..." maxlength="500"></label>
-<label class="wide">���� ���� ����<input id="imageUrl" type="url" placeholder="https://..." maxlength="500"></label>
-<div class="actions wide"><button class="primary">��� ���뭩</button><button id="cancelEdit" type="button" class="secondary" hidden>��䟘</button></div>
+<label>الاسم<input id="title" maxlength="80" required></label>
+<label>النوع<select id="kind"><option value="أداة">أداة</option><option value="موقع">موقع</option></select></label>
+<label>التصنيف<input id="category" maxlength="40" placeholder="مثال: ألعاب، تصميم"></label>
+<label>المنصة<input id="platform" maxlength="40" placeholder="مثال: Windows"></label>
+<label class="wide">وصف مختصر<textarea id="description" maxlength="300" rows="3"></textarea></label>
+<label class="wide">رابط الموقع<input id="websiteUrl" type="url" inputmode="url" placeholder="https://"></label>
+<label class="wide">رابط التحميل<input id="downloadUrl" type="url" inputmode="url" placeholder="https://"></label>
+<label class="wide">رابط صورة اختياري<input id="imageUrl" type="url" inputmode="url" placeholder="https://"></label>
+<div class="actions wide"><button class="primary" type="submit">إضافة إلى القائمة</button><button id="cancelEdit" class="secondary" type="button" hidden>إلغاء التعديل</button></div>
 </form></section>
-<section class="panel"><h2>���� ���� ���</h2><form id="guideForm" class="form">
-<label class="wide">���� �鬩�<input id="guideTitle" maxlength="80" required></label>
-<label class="wide">��� ꦢ��<input id="guideDescription" maxlength="200"></label>
-<label class="wide">���� ������<input id="guideUrl" type="url" placeholder="https://..." maxlength="500" required></label>
-<label class="wide">ꩢ�� ��뭩<select id="guideItem"><option value="">��� ��</option></select></label>
-<div class="actions wide"><button class="primary">���� �鬩�</button></div>
-</form></section></div>
-<section class="panel"><div class="listHead"><div><h2>������ �隧ퟢ</h2><p id="itemCount" class="muted"></p></div><button id="save" class="primary">��� ����著�</button></div><div id="items" class="list"></div></section>
-<section class="panel"><h2>�鬩����</h2><div id="guides" class="list"></div></section>
+<section class="panel"><div class="listHead"><h2>المواقع والأدوات</h2><span id="itemCount" class="muted">0 عنصر</span></div><p class="muted">يمكنك تعديل العناصر أو حذفها قبل حفظ التغييرات.</p><div id="items" class="list"></div></section>
+<section class="panel"><h2>إضافة شرح أو فيديو</h2>
+<form id="guideForm" class="form">
+<label class="wide">عنوان الشرح<input id="guideTitle" maxlength="80" required></label>
+<label class="wide">وصف مختصر<input id="guideDescription" maxlength="200"></label>
+<label class="wide">رابط الفيديو أو الشرح<input id="guideUrl" type="url" inputmode="url" placeholder="https://" required></label>
+<label class="wide">يرتبط بموقع أو أداة<select id="guideItem"><option value="">شرح عام</option></select></label>
+<button class="primary wide" type="submit">إضافة الشرح</button></form></section>
+<section class="panel"><div class="listHead"><h2>الشروحات</h2></div><div id="guides" class="list"></div></section>
+</div>
+<section class="panel actions"><div><h2>نشر التغييرات</h2><p class="muted">الحفظ يحدّث ملف الموقع في GitHub؛ قد يستغرق ظهوره للعامة قليلًا.</p></div><button id="save" class="primary" type="button">حفظ على GitHub</button></section>
 </section></main></body></html>
-
-
