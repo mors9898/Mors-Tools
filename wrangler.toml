@@ -5,7 +5,7 @@ compatibility_date = "2026-11-30"
 [assets]
 directory = "./dashboard"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/admin", "/admin/*"]
+run_worker_first = ["/", "/api/*", "/admin", "/admin/*"]
 
 [vars]
 GITHUB_OWNER = "mors9898"
