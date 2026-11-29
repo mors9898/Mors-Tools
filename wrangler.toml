@@ -1,0 +1,16 @@
+name = "mors-tools-admin"
+main = "worker/index.js"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "./dashboard"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/admin", "/admin/*"]
+
+[vars]
+GITHUB_OWNER = "mors9898"
+GITHUB_REPO = "Mors-Tools"
+GITHUB_BRANCH = "main"
+GITHUB_FILE = "site/data/catalog.json"
+
+
