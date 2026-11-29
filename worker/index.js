@@ -81,29 +81,29 @@ function https(value, label) {
   const raw = text(value, 500);
   if (!raw) return "";
   let url;
-  try { url = new URL(raw); } catch { throw new Error(label + " �� ���."); }
-  if (url.protocol !== "https:" || url.username || url.password) throw new Error("������ ���� HTTPS ���� �� " + label + ".");
+  try { url = new URL(raw); } catch { throw new Error(label + "هذا الطلب غير مسموح."); }
+  if (url.protocol !== "https:" || url.username || url.password) throw new Error("استخدم رابط HTTPS صالحاً في حقل " + label + ".");
   return url.href;
 }
 function validate(input) {
-  if (!input || !Array.isArray(input.items) || !Array.isArray(input.tutorials)) throw new Error("��� ���럢 �� ��率.");
-  if (input.items.length > 300 || input.tutorials.length > 300) throw new Error("������ ��矞� �饧 ������.");
+  if (!input || !Array.isArray(input.items) || !Array.isArray(input.tutorials)) throw new Error("يجب إرسال قوائم العناصر والشروحات بشكل صحيح.");
+  if (input.items.length > 300 || input.tutorials.length > 300) throw new Error("عدد العناصر أو الشروحات كبير جداً.");
   const ids = new Set();
   const items = input.items.map(item => {
-    if (!item || typeof item !== "object") throw new Error("�뭩 �� ���.");
+    if (!item || typeof item !== "object") throw new Error("بيانات العنصر غير صحيحة.");
     const id = text(item.id, 64), title = text(item.title, 80);
-    if (!id || !title || ids.has(id)) throw new Error("���� �� ������� ���㩑埢.");
+    if (!id || !title || ids.has(id)) throw new Error("اسم العنصر أو معرّفه غير صالح أو مكرر.");
     ids.add(id);
-    return { id, title, kind: text(item.kind, 30), category: text(item.category, 40), platform: text(item.platform, 40), description: text(item.description, 300), websiteUrl: https(item.websiteUrl, "���� ������"), downloadUrl: https(item.downloadUrl, "���� �����"), imageUrl: https(item.imageUrl, "���� �����") };
+    return { id, title, kind: text(item.kind, 30), category: text(item.category, 40), platform: text(item.platform, 40), description: text(item.description, 300), websiteUrl: https(item.websiteUrl, "الموقع"), downloadUrl: https(item.downloadUrl, "التحميل"), imageUrl: https(item.imageUrl, "التحميل") };
   });
   const guideIds = new Set();
   const tutorials = input.tutorials.map(guide => {
-    if (!guide || typeof guide !== "object") throw new Error("��� �� ���.");
+    if (!guide || typeof guide !== "object") throw new Error("بيانات الشرح غير صحيحة.");
     const id = text(guide.id, 64), title = text(guide.title, 80), itemId = text(guide.itemId, 64);
-    if (!id || !title || guideIds.has(id)) throw new Error("���� �� ����� �鬩����.");
-    if (itemId && !ids.has(itemId)) throw new Error("���� ��� ꩢ�� ��뭩 ꥨ��.");
+    if (!id || !title || guideIds.has(id)) throw new Error("عنوان الشرح أو معرّفه غير صالح أو مكرر.");
+    if (itemId && !ids.has(itemId)) throw new Error("الموقع أو الأداة المرتبطة بالشرح غير موجودة.");
     guideIds.add(id);
-    return { id, title, description: text(guide.description, 200), url: https(guide.url, "���� ������"), itemId };
+    return { id, title, description: text(guide.description, 200), url: https(guide.url, "الموقع"), itemId };
   });
   return { items, tutorials };
 }
@@ -131,32 +131,32 @@ async function fetchAsset(request, env, path) {
 async function handle(request, env) {
   const url = new URL(request.url);
   if (url.pathname === "/api/login" && request.method === "POST") {
-    if (!sameOrigin(request)) return json({ error: "�� �� ����." }, 403);
-    if (limited(request)) return json({ error: "꥟�韢 �視. ��� ����� �� ���� ꤧ��." }, 429);
+    if (!sameOrigin(request)) return json({ error: "هذا الطلب غير مسموح." }, 403);
+    if (limited(request)) return json({ error: "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة." }, 429);
     const body = await request.json().catch(() => ({}));
     const provided = typeof body.password === "string" ? body.password : "";
-    if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 16 || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return json({ error: "�㧟��� �駦�� �� ����." }, 503);
-    if (!equal(new TextEncoder().encode(provided), new TextEncoder().encode(env.ADMIN_PASSWORD))) return json({ error: "��� ����� �� ��率." }, 401);
+    if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 16 || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return json({ error: "إعداد تسجيل الدخول غير مكتمل." }, 503);
+    if (!equal(new TextEncoder().encode(provided), new TextEncoder().encode(env.ADMIN_PASSWORD))) return json({ error: "كلمة المرور غير صحيحة." }, 401);
     return json({ ok: true }, 200, { "set-cookie": cookie(await newSession(env), SESSION_SECONDS) });
   }
   if (url.pathname === "/api/logout" && request.method === "POST") {
-    if (!sameOrigin(request)) return json({ error: "�� �� ����." }, 403);
+    if (!sameOrigin(request)) return json({ error: "هذا الطلب غير مسموح." }, 403);
     return json({ ok: true }, 200, { "set-cookie": cookie("", 0) });
   }
   if (url.pathname.startsWith("/api/")) {
-    if (!(await isAdmin(request, env))) return json({ error: "���� �駦�� ����." }, 401);
+    if (!(await isAdmin(request, env))) return json({ error: "سجّل الدخول أولاً." }, 401);
     if (url.pathname === "/api/session" && request.method === "GET") return json({ ok: true });
     if (url.pathname === "/api/catalog" && request.method === "GET") {
-      try { return json((await getCatalog(env)).data); } catch { return json({ error: "�㨩 ����� ��ꥢ�� �� GitHub." }, 502); }
+      try { return json((await getCatalog(env)).data); } catch { return json({ error: "تعذر قراءة محتوى الموقع من GitHub." }, 502); }
     }
     if (url.pathname === "/api/catalog" && request.method === "PUT") {
-      if (!sameOrigin(request)) return json({ error: "�� �� ����." }, 403);
+      if (!sameOrigin(request)) return json({ error: "هذا الطلب غير مسموح." }, 403);
       const raw = await request.text();
-      if (raw.length > 150000) return json({ error: "��� ��ꥢ�� �蠩 �� ������." }, 413);
+      if (raw.length > 150000) return json({ error: "بيانات الموقع أكبر من الحد المسموح." }, 413);
       try { const data = validate(JSON.parse(raw)); await saveCatalog(env, data); return json({ ok: true }); }
-      catch (error) { return json({ error: error instanceof Error && error.message.includes("����") ? error.message : "�㨩 ��� ��ꥢ��. ���� �� ���럢 ��韥� GitHub." }, 400); }
+      catch (error) { return json({ error: error instanceof Error && error.message.includes("الصورة") ? error.message : "تعذر حفظ التغييرات. تحقق من البيانات وصلاحيات GitHub." }, 400); }
     }
-    return json({ error: "��꫟� �� �����." }, 404);
+    return json({ error: "المسار غير موجود." }, 404);
   }
   if (url.pathname === "/" || url.pathname === "/admin" || url.pathname === "/admin/") return fetchAsset(request, env, "/index.html");
   return env.ASSETS.fetch(request);
